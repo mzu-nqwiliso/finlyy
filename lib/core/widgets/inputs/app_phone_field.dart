@@ -1,8 +1,7 @@
 import 'package:country_picker/country_picker.dart';
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:finly/core/screens/country_selection_screen.dart';
+import 'package:finly/core/widgets/inputs/app_input_decoration.dart';
 import 'package:flutter/material.dart';
 
 class AppPhoneField extends StatefulWidget {
@@ -20,6 +19,7 @@ class AppPhoneField extends StatefulWidget {
     this.enabled = true,
     this.autofocus = false,
   });
+
   final TextEditingController controller;
   final Country country;
 
@@ -49,9 +49,6 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   String? get _validationMessage =>
       _hasError ? widget.errorText : widget.successText;
 
-  Color get _validationColor =>
-      _hasError ? AppColors.error : AppColors.textMuted;
-
   Future<void> _openCountrySelection() async {
     if (!widget.enabled || _isSelectingCountry) return;
 
@@ -78,6 +75,10 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
   }
 
   Widget _buildCountrySelector() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Semantics(
       button: true,
       label: 'Select country. ${widget.country.name}',
@@ -101,17 +102,21 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
               Text(
                 '+${widget.country.phoneCode}',
-                style: AppTextStyles.bodyLarge.copyWith(
-                  color: AppColors.textSecondary,
+                style: textTheme.bodyLarge?.copyWith(
+                  color: widget.enabled
+                      ? colors.onSurfaceVariant
+                      : theme.disabledColor,
                 ),
               ),
 
               const SizedBox(width: AppDimensions.spacing4),
 
-              const Icon(
+              Icon(
                 Icons.keyboard_arrow_down_rounded,
                 size: 18,
-                color: AppColors.textSecondary,
+                color: widget.enabled
+                    ? colors.onSurfaceVariant
+                    : theme.disabledColor,
               ),
             ],
           ),
@@ -122,12 +127,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
   @override
   Widget build(BuildContext context) {
-    final inputBorder = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppDimensions.radius4),
-      borderSide: _hasError
-          ? const BorderSide(color: AppColors.error)
-          : BorderSide.none,
-    );
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,33 +148,28 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
             autocorrect: false,
             enableSuggestions: false,
             maxLines: 1,
-            cursorColor: AppColors.primary,
-            style: AppTextStyles.bodyLarge.copyWith(
-              color: AppColors.textPrimary,
+            cursorColor: colors.primary,
+            style: textTheme.bodyLarge?.copyWith(
+              color: widget.enabled ? colors.onSurface : theme.disabledColor,
             ),
             onChanged: widget.onChanged,
             onSubmitted: widget.onSubmitted,
-            decoration: InputDecoration(
-              hintText: widget.placeholder,
-              hintStyle: AppTextStyles.bodyMedium.copyWith(
-                color: AppColors.textMuted,
-              ),
-              filled: true,
-              fillColor: AppColors.surface,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.spacing4,
-                vertical: AppDimensions.spacing12,
-              ),
-              prefixIcon: _buildCountrySelector(),
-              prefixIconConstraints: const BoxConstraints(
-                minHeight: AppDimensions.inputHeight,
-              ),
-              border: inputBorder,
-              enabledBorder: inputBorder,
-              focusedBorder: inputBorder,
-              disabledBorder: inputBorder,
-            ),
+            decoration:
+                appInputDecoration(
+                  context,
+                  hintText: widget.placeholder,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: AppDimensions.spacing4,
+                    vertical: AppDimensions.spacing12,
+                  ),
+                  hasError: _hasError,
+                ).copyWith(
+                  isDense: true,
+                  prefixIcon: _buildCountrySelector(),
+                  prefixIconConstraints: const BoxConstraints(
+                    minHeight: AppDimensions.inputHeight,
+                  ),
+                ),
           ),
         ),
 
@@ -181,7 +178,9 @@ class _AppPhoneFieldState extends State<AppPhoneField> {
 
           Text(
             _validationMessage!,
-            style: AppTextStyles.bodySmall.copyWith(color: _validationColor),
+            style: textTheme.bodySmall?.copyWith(
+              color: _hasError ? colors.error : colors.onSurfaceVariant,
+            ),
           ),
         ],
       ],

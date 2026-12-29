@@ -1,6 +1,4 @@
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -134,23 +132,26 @@ class _AppVerificationCodeFieldState extends State<AppVerificationCodeField> {
     );
   }
 
-  Color _borderColor(int index) {
+  Color _borderColor(ColorScheme colors, int index) {
     if (_hasError) {
-      return AppColors.error;
+      return colors.error;
     }
 
     if (!widget.enabled) {
-      return AppColors.border.withValues(alpha: 0.6);
+      return colors.outline.withValues(alpha: 0.6);
     }
 
     if (index == _activeIndex) {
-      return AppColors.textSecondary;
+      return colors.onSurfaceVariant;
     }
 
-    return AppColors.border;
+    return colors.outline;
   }
 
   Widget _buildCodeCard(int index) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final hasDigit = index < _code.length;
     final digit = hasDigit ? _code[index] : '';
 
@@ -161,15 +162,15 @@ class _AppVerificationCodeFieldState extends State<AppVerificationCodeField> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: widget.enabled
-              ? AppColors.surface
-              : AppColors.surface.withValues(alpha: 0.6),
+              ? colors.surface
+              : colors.surface.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(AppDimensions.radius4),
-          border: Border.all(color: _borderColor(index), width: 1),
+          border: Border.all(color: _borderColor(colors, index), width: 1),
         ),
         child: Text(
           digit,
-          style: AppTextStyles.titleLarge.copyWith(
-            color: AppColors.textPrimary,
+          style: textTheme.titleLarge?.copyWith(
+            color: widget.enabled ? colors.onSurface : theme.disabledColor,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -242,6 +243,10 @@ class _AppVerificationCodeFieldState extends State<AppVerificationCodeField> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -256,7 +261,7 @@ class _AppVerificationCodeFieldState extends State<AppVerificationCodeField> {
 
           Text(
             widget.errorText!,
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+            style: textTheme.bodySmall?.copyWith(color: colors.error),
           ),
         ],
       ],

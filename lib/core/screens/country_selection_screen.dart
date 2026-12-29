@@ -1,10 +1,8 @@
 import 'package:country_picker/country_picker.dart';
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
+import 'package:finly/core/widgets/app_scaffold.dart';
 import 'package:finly/core/widgets/inputs/app_search_field.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class CountrySelectionScreen extends StatefulWidget {
   const CountrySelectionScreen({super.key, required this.selectedCountry});
@@ -76,22 +74,24 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
   }
 
   Widget _buildHeader() {
+    final textTheme = Theme.of(context).textTheme;
+
     return SizedBox(
       height: AppDimensions.spacing48,
       child: Row(
         children: [
           IconButton(
             onPressed: _onBackPressed,
-            icon: const Icon(Icons.arrow_back, color: AppColors.white),
+            icon: const Icon(Icons.arrow_back),
             padding: EdgeInsets.zero,
             alignment: Alignment.centerLeft,
           ),
 
-          const Expanded(
+          Expanded(
             child: Text(
               'Select Country',
               textAlign: TextAlign.center,
-              style: AppTextStyles.titleLarge,
+              style: textTheme.titleLarge,
             ),
           ),
 
@@ -102,6 +102,8 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
   }
 
   Widget _buildSectionTitle(String title) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Padding(
       padding: const EdgeInsets.only(
         top: AppDimensions.spacing16,
@@ -109,17 +111,20 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
         left: AppDimensions.spacing12,
         right: AppDimensions.spacing12,
       ),
-      child: Text(title, style: AppTextStyles.bodySmall),
+      child: Text(title, style: textTheme.bodySmall),
     );
   }
 
   Widget _buildCountryTile(Country country) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
     final isSelected =
         country.countryCode == widget.selectedCountry.countryCode;
 
     return Material(
       color: isSelected
-          ? AppColors.primary.withValues(alpha: 0.15)
+          ? colors.primary.withValues(alpha: 0.15)
           : Colors.transparent,
       borderRadius: BorderRadius.circular(AppDimensions.radius4),
       child: InkWell(
@@ -139,20 +144,15 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
               Expanded(
                 child: Text(
                   country.name,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.textPrimary,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurface,
                   ),
                 ),
               ),
 
               const SizedBox(width: AppDimensions.spacing12),
 
-              Text(
-                '+${country.phoneCode}',
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
+              Text('+${country.phoneCode}', style: textTheme.bodyMedium),
             ],
           ),
         ),
@@ -161,11 +161,12 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
   }
 
   Widget _buildCountryList() {
+    final textTheme = Theme.of(context).textTheme;
     final countries = _filteredCountries;
 
     if (_isSearching && countries.isEmpty) {
-      return const Center(
-        child: Text('No countries found', style: AppTextStyles.bodyMedium),
+      return Center(
+        child: Text('No countries found', style: textTheme.bodyMedium),
       );
     }
 
@@ -209,45 +210,30 @@ class _CountrySelectionScreenState extends State<CountrySelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: AppColors.background,
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        resizeToAvoidBottomInset: true,
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppDimensions.screenPadding,
+    return AppScaffold(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppDimensions.screenPadding,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+
+            const SizedBox(height: AppDimensions.spacing12),
+
+            AppSearchField(
+              controller: _searchController,
+              placeholder: 'Search by name or code',
+              height: AppDimensions.spacing48,
+              showSearchIcon: false,
+              onChanged: _onSearchChanged,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildHeader(),
 
-                const SizedBox(height: AppDimensions.spacing12),
+            const SizedBox(height: AppDimensions.spacing4),
 
-                AppSearchField(
-                  controller: _searchController,
-                  placeholder: 'Search by name or code',
-                  backgroundColor: AppColors.surface,
-                  borderRadius: AppDimensions.radius4,
-                  height: AppDimensions.spacing48,
-                  showSearchIcon: false,
-                  onChanged: _onSearchChanged,
-                ),
-
-                const SizedBox(height: AppDimensions.spacing4),
-
-                Expanded(child: _buildCountryList()),
-              ],
-            ),
-          ),
+            Expanded(child: _buildCountryList()),
+          ],
         ),
       ),
     );

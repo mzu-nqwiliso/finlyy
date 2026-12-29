@@ -1,6 +1,4 @@
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:sealed_currencies/sealed_currencies.dart';
 
@@ -21,11 +19,15 @@ class CurrencyListTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Material(
       color: isSelected
-          ? AppColors.primary.withValues(alpha: 0.15)
+          ? colors.primary.withValues(alpha: 0.15)
           : Colors.transparent,
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(AppDimensions.radius4),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: enabled ? onTap : null,
@@ -39,18 +41,13 @@ class CurrencyListTile extends StatelessWidget {
               Expanded(
                 child: Text(
                   currency.name,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.textPrimary,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurface,
                   ),
                 ),
               ),
               const SizedBox(width: AppDimensions.spacing16),
-              Text(
-                currency.code,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
+              Text(currency.code, style: textTheme.bodySmall),
             ],
           ),
         ),

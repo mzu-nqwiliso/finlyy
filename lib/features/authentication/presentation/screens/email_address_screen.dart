@@ -1,15 +1,11 @@
 import 'dart:async';
 
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
-import 'package:finly/app/theme/app_theme.dart';
-import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/utils/email_utils.dart';
+import 'package:finly/core/widgets/app_scaffold.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/core/widgets/inputs/app_text_field.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../controllers/email_auth_controller.dart';
 
@@ -134,43 +130,41 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
       excluding: _isProcessing,
       child: IgnorePointer(
         ignoring: _isProcessing,
-        child: Theme(
-          data: AppTheme.dark,
-          child: AppTextField(
-            controller: _emailController,
-            focusNode: _emailFocusNode,
-            label: 'Email address',
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.email],
-            errorText: _hasError ? _validationMessage : null,
-            supportingText: _hasError ? null : _validationMessage,
-            autocorrect: false,
-            enableSuggestions: false,
-            onChanged: _onEmailChanged,
-          ),
+        child: AppTextField(
+          controller: _emailController,
+          focusNode: _emailFocusNode,
+          label: 'Email address',
+          keyboardType: TextInputType.emailAddress,
+          textInputAction: TextInputAction.done,
+          autofillHints: const [AutofillHints.email],
+          errorText: _hasError ? _validationMessage : null,
+          supportingText: _hasError ? null : _validationMessage,
+          autocorrect: false,
+          enableSuggestions: false,
+          onChanged: _onEmailChanged,
         ),
       ),
     );
   }
 
   Widget _buildLegalText() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Text.rich(
       TextSpan(
-        style: AppTextStyles.bodySmall.copyWith(
-          color: AppColors.textSecondary,
-          height: 1.6,
-        ),
-        children: const [
-          TextSpan(text: 'By creating an account, you agree to our '),
+        style: textTheme.bodySmall?.copyWith(height: 1.6),
+        children: [
+          const TextSpan(text: 'By creating an account, you agree to our '),
           TextSpan(
             text: 'Terms of Service',
-            style: TextStyle(color: AppColors.primary),
+            style: TextStyle(color: colors.secondary),
           ),
-          TextSpan(text: ' and acknowledge that you have read our '),
+          const TextSpan(text: ' and acknowledge that you have read our '),
           TextSpan(
             text: 'Privacy Policy.',
-            style: TextStyle(color: AppColors.primary),
+            style: TextStyle(color: colors.secondary),
           ),
         ],
       ),
@@ -189,8 +183,6 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
           label: 'Continue',
           enabled: _canContinue,
           isLoading: _isProcessing,
-          backgroundColor: _isValid ? AppColors.primary : AppColors.surface,
-          borderRadius: AppDimensions.radius4,
           onPressed: _onContinuePressed,
         ),
 
@@ -211,6 +203,8 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -218,85 +212,58 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
           _onBackPressed();
         }
       },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: AppColors.background,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
-        child: Scaffold(
-          backgroundColor: AppColors.background,
-          resizeToAvoidBottomInset: true,
-          body: DecoratedBox(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(AppAssets.appBackground),
-                fit: BoxFit.cover,
+      child: AppScaffold(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.screenPadding,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconButton(
+                onPressed: _isProcessing ? null : _onBackPressed,
+                icon: const Icon(Icons.arrow_back),
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
               ),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.screenPadding,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    IconButton(
-                      onPressed: _isProcessing ? null : _onBackPressed,
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        color: AppColors.white,
-                      ),
-                      padding: EdgeInsets.zero,
-                      alignment: Alignment.centerLeft,
+
+              Expanded(
+                child: ScrollConfiguration(
+                  behavior: ScrollConfiguration.of(
+                    context,
+                  ).copyWith(scrollbars: false),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(
+                      top: AppDimensions.spacing32,
+                      bottom: AppDimensions.spacing24,
                     ),
-
-                    Expanded(
-                      child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(
-                          context,
-                        ).copyWith(scrollbars: false),
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.only(
-                            top: AppDimensions.spacing32,
-                            bottom: AppDimensions.spacing24,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Tell us your\nemail address',
-                                style: AppTextStyles.headlineLarge,
-                              ),
-
-                              const SizedBox(height: AppDimensions.spacing8),
-
-                              Text(
-                                "Enter your email address and we'll "
-                                'send you a verification code.',
-                                style: AppTextStyles.bodyMedium.copyWith(
-                                  height: 1.5,
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-
-                              const SizedBox(height: AppDimensions.spacing24),
-
-                              _buildEmailInput(),
-                            ],
-                          ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Tell us your\nemail address',
+                          style: textTheme.headlineLarge,
                         ),
-                      ),
-                    ),
 
-                    _buildFooter(),
-                  ],
+                        const SizedBox(height: AppDimensions.spacing8),
+
+                        Text(
+                          "Enter your email address and we'll "
+                          'send you a verification code.',
+                          style: textTheme.bodyMedium?.copyWith(height: 1.5),
+                        ),
+
+                        const SizedBox(height: AppDimensions.spacing24),
+
+                        _buildEmailInput(),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
+
+              _buildFooter(),
+            ],
           ),
         ),
       ),

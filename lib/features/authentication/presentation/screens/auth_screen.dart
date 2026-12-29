@@ -1,10 +1,8 @@
 import 'package:finly/app/router/route_names.dart';
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
-import 'package:finly/app/theme/app_theme.dart';
 import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/utils/email_utils.dart';
+import 'package:finly/core/widgets/app_scaffold.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/core/widgets/buttons/app_text_button.dart';
 import 'package:finly/core/widgets/inputs/app_password_field.dart';
@@ -216,78 +214,73 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Widget _buildForm() {
-    // Keep the existing dark form until the sign-in screen is migrated.
-    return Theme(
-      data: AppTheme.dark,
-      child: AutofillGroup(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppTextField(
-              controller: _emailController,
-              focusNode: _emailFocusNode,
-              label: 'Email',
-              placeholder: 'Enter your email address',
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [
-                AutofillHints.username,
-                AutofillHints.email,
-              ],
-              errorText: _emailError,
-              showClearButton: true,
-              autocorrect: false,
-              enableSuggestions: false,
-              onChanged: _onEmailChanged,
-              onSubmitted: (_) {
-                _passwordFocusNode.requestFocus();
-              },
-            ),
+    return AutofillGroup(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppTextField(
+            controller: _emailController,
+            focusNode: _emailFocusNode,
+            label: 'Email',
+            placeholder: 'Enter your email address',
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.username, AutofillHints.email],
+            errorText: _emailError,
+            showClearButton: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            onChanged: _onEmailChanged,
+            onSubmitted: (_) {
+              _passwordFocusNode.requestFocus();
+            },
+          ),
 
-            const SizedBox(height: AppDimensions.spacing12),
+          const SizedBox(height: AppDimensions.spacing12),
 
-            AppPasswordField(
-              controller: _passwordController,
-              focusNode: _passwordFocusNode,
-              label: 'Password',
-              placeholder: 'Enter your password',
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.password],
-              errorText: _passwordError,
-              onChanged: _onPasswordChanged,
-              onSubmitted: (_) {
-                _onSignInPressed();
-              },
-            ),
-          ],
-        ),
+          AppPasswordField(
+            controller: _passwordController,
+            focusNode: _passwordFocusNode,
+            label: 'Password',
+            placeholder: 'Enter your password',
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            errorText: _passwordError,
+            onChanged: _onPasswordChanged,
+            onSubmitted: (_) {
+              _onSignInPressed();
+            },
+          ),
+        ],
       ),
     );
   }
 
   Widget _buildAuthenticationError(String message) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Padding(
       padding: const EdgeInsets.only(top: AppDimensions.spacing12),
       child: Text(
         message,
-        style: AppTextStyles.bodySmall.copyWith(
-          color: AppColors.error,
-          height: 1.4,
-        ),
+        style: textTheme.bodySmall?.copyWith(color: colors.error, height: 1.4),
       ),
     );
   }
 
   Widget _buildFooter({required bool isPasswordLoading, required bool isBusy}) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Column(
       children: [
         AppButton(
           label: 'Sign in',
           enabled: !isBusy,
           isLoading: isPasswordLoading,
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          borderRadius: AppDimensions.radius4,
           onPressed: _onSignInPressed,
         ),
 
@@ -295,8 +288,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
         AppTextButton(
           label: 'Forgot password?',
-          foregroundColor: AppColors.primary,
-          disabledForegroundColor: AppColors.textMuted,
           enabled: !isBusy,
           fullWidth: true,
           onPressed: _onForgotPasswordPressed,
@@ -305,16 +296,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         const SizedBox(height: AppDimensions.spacing8),
         Row(
           children: [
-            const Expanded(child: Divider(color: AppColors.border, height: 1)),
+            Expanded(child: Divider(color: colors.outline, height: 1)),
 
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimensions.spacing12,
               ),
-              child: Text('or', style: AppTextStyles.bodySmall),
+              child: Text('or', style: textTheme.bodySmall),
             ),
 
-            const Expanded(child: Divider(color: AppColors.border, height: 1)),
+            Expanded(child: Divider(color: colors.outline, height: 1)),
           ],
         ),
 
@@ -322,8 +313,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
         AppButton(
           label: 'Continue with Google',
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.white,
+          variant: AppButtonVariant.outlined,
           leading: SvgPicture.asset(
             AppAssets.googleLogo,
             width: 22,
@@ -339,17 +329,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
         AppButton(
           label: 'Continue with Apple',
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.white,
+          variant: AppButtonVariant.outlined,
           leading: SvgPicture.asset(
             AppAssets.appleIcon,
             width: 22,
             height: 22,
             excludeFromSemantics: true,
-            colorFilter: const ColorFilter.mode(
-              AppColors.white,
-              BlendMode.srcIn,
-            ),
+            colorFilter: ColorFilter.mode(colors.onSurface, BlendMode.srcIn),
           ),
           enabled: false,
           onPressed: null,
@@ -374,6 +360,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
     final controller = ref.watch(passwordSignInControllerProvider);
 
     return AnimatedBuilder(
@@ -389,104 +376,71 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               _onBackPressed();
             }
           },
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: Brightness.light,
-              statusBarBrightness: Brightness.dark,
-              systemNavigationBarColor: AppColors.background,
-              systemNavigationBarIconBrightness: Brightness.light,
-            ),
-            child: Scaffold(
-              backgroundColor: AppColors.background,
-              resizeToAvoidBottomInset: true,
-              body: DecoratedBox(
-                decoration: const BoxDecoration(
-                  image: DecorationImage(
-                    image: AssetImage(AppAssets.appBackground),
-                    fit: BoxFit.cover,
+          child: AppScaffold(
+            body: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.screenPadding,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    onPressed: isBusy ? null : _onBackPressed,
+                    icon: const Icon(Icons.arrow_back),
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerLeft,
                   ),
-                ),
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppDimensions.screenPadding,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        IconButton(
-                          onPressed: isBusy ? null : _onBackPressed,
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: AppColors.white,
-                          ),
-                          padding: EdgeInsets.zero,
-                          alignment: Alignment.centerLeft,
+
+                  Expanded(
+                    child: ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(
+                        context,
+                      ).copyWith(scrollbars: false),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(
+                          top: AppDimensions.spacing32,
+                          bottom: AppDimensions.spacing24,
                         ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Welcome back',
+                              style: textTheme.headlineMedium,
+                            ),
 
-                        Expanded(
-                          child: ScrollConfiguration(
-                            behavior: ScrollConfiguration.of(
-                              context,
-                            ).copyWith(scrollbars: false),
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.only(
-                                top: AppDimensions.spacing32,
-                                bottom: AppDimensions.spacing24,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Welcome back',
-                                    style: AppTextStyles.headlineMedium,
-                                  ),
+                            const SizedBox(height: AppDimensions.spacing8),
 
-                                  const SizedBox(
-                                    height: AppDimensions.spacing8,
-                                  ),
-
-                                  Text(
-                                    'Sign in to your FINLYY '
-                                    'account.',
-                                    style: AppTextStyles.bodyMedium.copyWith(
-                                      height: 1.5,
-                                      color: AppColors.textSecondary,
-                                    ),
-                                  ),
-
-                                  const SizedBox(
-                                    height: AppDimensions.spacing32,
-                                  ),
-
-                                  IgnorePointer(
-                                    ignoring: isBusy,
-                                    child: _buildForm(),
-                                  ),
-
-                                  if (authenticationError != null)
-                                    _buildAuthenticationError(
-                                      authenticationError,
-                                    ),
-
-                                  const SizedBox(
-                                    height: AppDimensions.spacing24,
-                                  ),
-
-                                  _buildFooter(
-                                    isPasswordLoading: controller.isLoading,
-                                    isBusy: isBusy,
-                                  ),
-                                ],
+                            Text(
+                              'Sign in to your FINLYY '
+                              'account.',
+                              style: textTheme.bodyMedium?.copyWith(
+                                height: 1.5,
                               ),
                             ),
-                          ),
+
+                            const SizedBox(height: AppDimensions.spacing32),
+
+                            IgnorePointer(
+                              ignoring: isBusy,
+                              child: _buildForm(),
+                            ),
+
+                            if (authenticationError != null)
+                              _buildAuthenticationError(authenticationError),
+
+                            const SizedBox(height: AppDimensions.spacing24),
+
+                            _buildFooter(
+                              isPasswordLoading: controller.isLoading,
+                              isBusy: isBusy,
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

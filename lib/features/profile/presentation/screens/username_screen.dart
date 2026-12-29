@@ -1,23 +1,19 @@
-import 'package:finly/app/theme/app_colors.dart';
+import 'package:finly/app/router/route_names.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
-import 'package:finly/app/theme/app_theme.dart';
 import 'package:finly/core/constants/app_assets.dart';
+import 'package:finly/core/widgets/app_scaffold.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/core/widgets/dialogs/app_confirmation_dialog.dart';
 import 'package:finly/core/widgets/inputs/app_text_field.dart';
 import 'package:finly/features/authentication/presentation/providers/auth_providers.dart';
+import 'package:finly/features/authentication/presentation/states/auth_session_state.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../controllers/username_controller.dart';
 import '../providers/profile_providers.dart';
-
-import 'package:finly/app/router/route_names.dart';
-import 'package:finly/features/authentication/presentation/states/auth_session_state.dart';
-import 'package:go_router/go_router.dart';
 
 class UsernameScreen extends ConsumerStatefulWidget {
   const UsernameScreen({super.key});
@@ -148,6 +144,10 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -155,137 +155,108 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
           _onBackPressed();
         }
       },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: const SystemUiOverlayStyle(
-          statusBarColor: Colors.transparent,
-          statusBarIconBrightness: Brightness.light,
-          statusBarBrightness: Brightness.dark,
-          systemNavigationBarColor: AppColors.background,
-          systemNavigationBarIconBrightness: Brightness.light,
-        ),
-        child: Scaffold(
-          backgroundColor: AppColors.background,
-          resizeToAvoidBottomInset: true,
-          body: DecoratedBox(
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(AppAssets.appBackground),
-                fit: BoxFit.cover,
-              ),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppDimensions.screenPadding,
-                ),
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, _) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        IconButton(
-                          onPressed: _isBusy ? null : _onBackPressed,
-                          icon: const Icon(
-                            Icons.arrow_back,
-                            color: AppColors.white,
+      child: AppScaffold(
+        body: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppDimensions.screenPadding,
+          ),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    onPressed: _isBusy ? null : _onBackPressed,
+                    icon: const Icon(Icons.arrow_back),
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerLeft,
+                  ),
+
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(
+                        top: AppDimensions.spacing32,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SvgPicture.asset(
+                            AppAssets.finlyyLogo,
+                            colorFilter: theme.brightness == Brightness.dark
+                                ? ColorFilter.mode(
+                                    colors.onSurface,
+                                    BlendMode.srcIn,
+                                  )
+                                : null,
+                            width: 100,
+                            fit: BoxFit.contain,
                           ),
-                          padding: EdgeInsets.zero,
-                          alignment: Alignment.centerLeft,
-                        ),
 
-                        Expanded(
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.only(
-                              top: AppDimensions.spacing32,
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                SvgPicture.asset(
-                                  AppAssets.finlyyLogo,
-                                  width: 100,
-                                  fit: BoxFit.contain,
-                                ),
+                          const SizedBox(height: AppDimensions.spacing16),
 
-                                const SizedBox(height: AppDimensions.spacing16),
+                          Text(
+                            'Choose a username',
+                            style: textTheme.headlineMedium,
+                          ),
 
-                                const Text(
-                                  'Choose a username',
-                                  style: AppTextStyles.headlineMedium,
-                                ),
+                          const SizedBox(height: AppDimensions.spacing8),
 
-                                const SizedBox(height: AppDimensions.spacing8),
+                          Text(
+                            'Choose a unique username to '
+                            'personalise your FINLYY account '
+                            'and easily identify your profile.',
+                            style: textTheme.bodyMedium?.copyWith(height: 1.5),
+                          ),
 
-                                Text(
-                                  'Choose a unique username to '
-                                  'personalise your FINLYY account '
-                                  'and easily identify your profile.',
-                                  style: AppTextStyles.bodyMedium.copyWith(
-                                    height: 1.5,
-                                    color: AppColors.textSecondary,
-                                  ),
-                                ),
+                          const SizedBox(height: AppDimensions.spacing24),
 
-                                const SizedBox(height: AppDimensions.spacing24),
-
-                                IgnorePointer(
-                                  ignoring: _isBusy,
-                                  child: Theme(
-                                    data: AppTheme.dark,
-                                    child: AppTextField(
-                                      controller: _usernameController,
-                                      focusNode: _usernameFocusNode,
-                                      label: 'Username',
-                                      placeholder: 'username',
-                                      prefixText: '@',
-                                      errorText: _controller.hasError
-                                          ? _controller.message
-                                          : null,
-                                      supportingText:
-                                          !_controller.hasError &&
-                                              _controller.status !=
-                                                  UsernameStatus.checking
-                                          ? _controller.message
-                                          : null,
-                                      autocorrect: false,
-                                      enableSuggestions: false,
-                                      onChanged: _controller.onUsernameChanged,
-                                    ),
-                                  ),
-                                ),
-
-                                if (_controller.status == UsernameStatus.error)
-                                  TextButton(
-                                    onPressed: _isBusy
-                                        ? null
-                                        : _controller.retry,
-                                    child: const Text('Try again'),
-                                  ),
-                              ],
+                          IgnorePointer(
+                            ignoring: _isBusy,
+                            child: AppTextField(
+                              controller: _usernameController,
+                              focusNode: _usernameFocusNode,
+                              label: 'Username',
+                              placeholder: 'username',
+                              prefixText: '@',
+                              errorText: _controller.hasError
+                                  ? _controller.message
+                                  : null,
+                              supportingText:
+                                  !_controller.hasError &&
+                                      _controller.status !=
+                                          UsernameStatus.checking
+                                  ? _controller.message
+                                  : null,
+                              autocorrect: false,
+                              enableSuggestions: false,
+                              onChanged: _controller.onUsernameChanged,
                             ),
                           ),
-                        ),
 
-                        AppButton(
-                          label: _controller.isSaving
-                              ? 'Saving...'
-                              : 'Continue',
-                          enabled: _controller.hasInput && !_isBusy,
-                          backgroundColor: _controller.hasInput
-                              ? AppColors.primary
-                              : AppColors.surface,
-                          borderRadius: AppDimensions.radius4,
-                          onPressed: _onContinue,
-                        ),
+                          if (_controller.status == UsernameStatus.error)
+                            TextButton(
+                              onPressed: _isBusy ? null : _controller.retry,
+                              style: TextButton.styleFrom(
+                                foregroundColor: colors.secondary,
+                              ),
+                              child: const Text('Try again'),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
 
-                        const SizedBox(height: AppDimensions.spacing16),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
+                  AppButton(
+                    label: _controller.isSaving ? 'Saving...' : 'Continue',
+                    enabled: _controller.hasInput && !_isBusy,
+                    onPressed: _onContinue,
+                  ),
+
+                  const SizedBox(height: AppDimensions.spacing16),
+                ],
+              );
+            },
           ),
         ),
       ),

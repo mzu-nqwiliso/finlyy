@@ -1,21 +1,18 @@
-import 'package:finly/app/theme/app_colors.dart';
+import 'package:finly/app/router/route_names.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:finly/core/constants/app_currencies.dart';
+import 'package:finly/core/widgets/app_scaffold.dart';
 import 'package:finly/core/widgets/inputs/app_search_field.dart';
+import 'package:finly/features/authentication/presentation/providers/auth_providers.dart';
+import 'package:finly/features/authentication/presentation/states/auth_session_state.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sealed_currencies/sealed_currencies.dart';
 
 import '../controllers/currency_controller.dart';
 import '../providers/profile_providers.dart';
 import '../widgets/currency_list_tile.dart';
-
-import 'package:finly/app/router/route_names.dart';
-import 'package:finly/features/authentication/presentation/providers/auth_providers.dart';
-import 'package:finly/features/authentication/presentation/states/auth_session_state.dart';
-import 'package:go_router/go_router.dart';
 
 class CurrencyScreen extends ConsumerStatefulWidget {
   const CurrencyScreen({super.key});
@@ -119,6 +116,8 @@ class _CurrencyScreenState extends ConsumerState<CurrencyScreen> {
   }
 
   Widget _buildSectionTitle(String title) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Padding(
       padding: const EdgeInsets.only(
         top: AppDimensions.spacing16,
@@ -126,7 +125,7 @@ class _CurrencyScreenState extends ConsumerState<CurrencyScreen> {
         left: AppDimensions.spacing12,
         right: AppDimensions.spacing12,
       ),
-      child: Text(title, style: AppTextStyles.bodySmall),
+      child: Text(title, style: textTheme.bodySmall),
     );
   }
 
@@ -140,21 +139,23 @@ class _CurrencyScreenState extends ConsumerState<CurrencyScreen> {
   }
 
   Widget _buildHeader() {
+    final textTheme = Theme.of(context).textTheme;
+
     return SizedBox(
       height: AppDimensions.spacing48,
       child: Row(
         children: [
           IconButton(
             onPressed: _isBusy ? null : _onBackPressed,
-            icon: const Icon(Icons.arrow_back, color: AppColors.white),
+            icon: const Icon(Icons.arrow_back),
             padding: EdgeInsets.zero,
             alignment: Alignment.centerLeft,
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'Select Currency',
               textAlign: TextAlign.center,
-              style: AppTextStyles.titleLarge,
+              style: textTheme.titleLarge,
             ),
           ),
           const SizedBox(width: AppDimensions.spacing48),
@@ -164,11 +165,12 @@ class _CurrencyScreenState extends ConsumerState<CurrencyScreen> {
   }
 
   Widget _buildCurrencyList() {
+    final textTheme = Theme.of(context).textTheme;
     final currencies = _currencies;
 
     if (currencies.isEmpty) {
-      return const Center(
-        child: Text('No currencies found', style: AppTextStyles.bodyMedium),
+      return Center(
+        child: Text('No currencies found', style: textTheme.bodyMedium),
       );
     }
 
@@ -221,46 +223,31 @@ class _CurrencyScreenState extends ConsumerState<CurrencyScreen> {
               _onBackPressed();
             }
           },
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: Brightness.light,
-              statusBarBrightness: Brightness.dark,
-              systemNavigationBarColor: AppColors.background,
-              systemNavigationBarIconBrightness: Brightness.light,
-            ),
-            child: Scaffold(
-              backgroundColor: AppColors.background,
-              resizeToAvoidBottomInset: true,
-              body: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimensions.screenPadding,
+          child: AppScaffold(
+            body: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.screenPadding,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
+
+                  const SizedBox(height: AppDimensions.spacing12),
+
+                  AppSearchField(
+                    controller: _searchController,
+                    placeholder: 'Search by name or code',
+                    height: AppDimensions.spacing48,
+                    showSearchIcon: false,
+                    enabled: !_isBusy,
+                    onChanged: _onSearchChanged,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _buildHeader(),
 
-                      const SizedBox(height: AppDimensions.spacing12),
+                  const SizedBox(height: AppDimensions.spacing4),
 
-                      AppSearchField(
-                        controller: _searchController,
-                        placeholder: 'Search by name or code',
-                        backgroundColor: AppColors.surface,
-                        borderRadius: AppDimensions.radius4,
-                        height: AppDimensions.spacing48,
-                        showSearchIcon: false,
-                        enabled: !_isBusy,
-                        onChanged: _onSearchChanged,
-                      ),
-
-                      const SizedBox(height: AppDimensions.spacing4),
-
-                      Expanded(child: _buildCurrencyList()),
-                    ],
-                  ),
-                ),
+                  Expanded(child: _buildCurrencyList()),
+                ],
               ),
             ),
           ),

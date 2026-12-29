@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
+import 'app_dimensions.dart';
 import 'app_text_styles.dart';
 
 abstract final class AppTheme {
@@ -60,6 +61,15 @@ abstract final class AppTheme {
       disabledColor: disabledColor,
       fontFamily: 'Manrope',
       dividerColor: colors.outline,
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colors.secondaryContainer,
+        contentTextStyle: AppTextStyles.bodyMedium.copyWith(
+          color: colors.onSecondaryContainer,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppDimensions.radius4),
+        ),
+      ),
       textTheme:
           TextTheme(
                 displayLarge: AppTextStyles.displayLarge,

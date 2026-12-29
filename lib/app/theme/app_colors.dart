@@ -10,7 +10,7 @@ abstract final class AppColors {
   static const Color text = Color(0xFFF7F7F7);
 
   // Light theme
-  static const Color lightBackground = Color(0xFFF7F6F2);
+  static const Color lightBackground = Colors.white;
   static const Color lightSurface = Color(0xFFFAF9F6);
   static const Color lightTextPrimary = Color(0xFF1A1A1A);
   static const Color lightTextSecondary = Color(0xFF666666);

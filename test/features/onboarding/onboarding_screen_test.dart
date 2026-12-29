@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:finly/app/theme/app_theme.dart';
+import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/features/authentication/presentation/controllers/auth_screen_controller.dart';
 import 'package:finly/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -31,13 +32,31 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final asset = AssetImage(
+        theme.brightness == Brightness.light
+            ? AppAssets.lightBg
+            : AppAssets.darkBg,
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).image?.image == asset,
+        ),
+        findsOneWidget,
+      );
+
       final buttons = tester.widgetList<AppButton>(find.byType(AppButton));
-      expect({for (final button in buttons) button.label: button.variant}, {
-        'Sign in': AppButtonVariant.text,
-        'Continue with Google': AppButtonVariant.outlined,
-        'Continue with Apple': AppButtonVariant.outlined,
-        'Sign up with email': AppButtonVariant.primary,
-      });
+      expect(
+        {for (final button in buttons) button.label: button.variant},
+        {
+          'Sign in': AppButtonVariant.text,
+          'Continue with Google': AppButtonVariant.outlined,
+          'Continue with Apple': AppButtonVariant.outlined,
+          'Sign up with email': AppButtonVariant.primary,
+        },
+      );
 
       final emailButton = find.widgetWithText(AppButton, 'Sign up with email');
       final background = find.descendant(

@@ -1,6 +1,4 @@
-import 'package:finly/app/theme/app_colors.dart';
-import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
+import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:flutter/material.dart';
 
 class AuthMethodButton extends StatelessWidget {
@@ -19,44 +17,16 @@ class AuthMethodButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
+    final textTheme = Theme.of(context).textTheme;
+
+    return AppButton(
+      label: label,
+      variant: AppButtonVariant.outlined,
       height: 48,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF222222),
-          foregroundColor: AppColors.white,
-          disabledBackgroundColor: const Color(0xFF222222),
-          disabledForegroundColor: AppColors.white,
-          elevation: 0,
-          shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppDimensions.spacing20,
-          ),
-        ),
-        child: isLoading
-            ? const SizedBox.square(
-                dimension: 19,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppColors.white,
-                ),
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SizedBox(width: 24, child: Center(child: leading)),
-                  const SizedBox(width: AppDimensions.spacing8),
-                  Text(
-                    label,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.white,
-                    ),
-                  ),
-                ],
-              ),
-      ),
+      leading: SizedBox(width: 24, child: Center(child: leading)),
+      isLoading: isLoading,
+      onPressed: onPressed,
+      textStyle: textTheme.bodySmall,
     );
   }
 }

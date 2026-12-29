@@ -1,10 +1,8 @@
-import 'package:finly/app/theme/app_colors.dart';
-import 'package:finly/core/constants/app_assets.dart';
+import 'package:finly/core/widgets/app_scaffold.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/core/widgets/dialogs/app_confirmation_dialog.dart';
 import 'package:finly/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -52,34 +50,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: AppColors.background,
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-      child: Scaffold(
-        backgroundColor: AppColors.background,
-        body: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.appBackground),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: SafeArea(
-            child: Center(
-              child: AppButton(
-                label: 'Log out',
-                size: AppButtonSize.md,
-                fullWidth: false,
-                enabled: !_isSigningOut,
-                onPressed: _onSignOut,
-              ),
-            ),
-          ),
+    return AppScaffold(
+      body: Center(
+        child: AppButton(
+          label: 'Log out',
+          size: AppButtonSize.md,
+          fullWidth: false,
+          enabled: !_isSigningOut,
+          onPressed: _onSignOut,
         ),
       ),
     );

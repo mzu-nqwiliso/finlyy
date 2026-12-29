@@ -1,17 +1,15 @@
 import 'package:finly/app/router/route_names.dart';
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
+import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/services/notification_permission_service.dart';
+import 'package:finly/core/widgets/app_scaffold.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:finly/features/profile/presentation/providers/profile_providers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:finly/core/constants/app_assets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:go_router/go_router.dart';
 
 import '../controllers/notification_controller.dart';
 
@@ -93,6 +91,10 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   }
 
   Widget _buildNotificationItem({required String icon, required String label}) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textTheme = theme.textTheme;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -100,17 +102,14 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
           icon,
           width: 24,
           height: 24,
-          colorFilter: const ColorFilter.mode(
-            AppColors.textPrimary,
-            BlendMode.srcIn,
-          ),
+          colorFilter: ColorFilter.mode(colors.onSurface, BlendMode.srcIn),
         ),
         const SizedBox(width: AppDimensions.spacing12),
         Expanded(
           child: Text(
             label,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: AppColors.textPrimary,
+            style: textTheme.bodyMedium?.copyWith(
+              color: colors.onSurface,
               height: 1.4,
             ),
           ),
@@ -120,12 +119,14 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   }
 
   Widget _buildNotificationCard() {
+    final colors = Theme.of(context).colorScheme;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(AppDimensions.spacing16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppDimensions.radius8),
+        color: colors.secondaryContainer,
+        borderRadius: BorderRadius.circular(AppDimensions.radius4),
       ),
       child: Column(
         children: [
@@ -160,14 +161,14 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
   }
 
   Widget _buildFooter() {
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'You can change these settings later.',
-          style: AppTextStyles.bodySmall.copyWith(
-            color: AppColors.textSecondary,
-          ),
+          style: textTheme.bodySmall,
         ),
 
         const SizedBox(height: AppDimensions.spacing12),
@@ -177,9 +178,7 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
             Expanded(
               child: AppButton(
                 label: 'Later',
-                backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.textPrimary,
-                borderRadius: AppDimensions.radius4,
+                variant: AppButtonVariant.secondary,
                 enabled: !_isBusy,
                 onPressed: _onLaterPressed,
               ),
@@ -190,9 +189,6 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
             Expanded(
               child: AppButton(
                 label: 'Get notified',
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.white,
-                borderRadius: AppDimensions.radius4,
                 enabled: !_isBusy,
                 onPressed: _onGetNotifiedPressed,
               ),
@@ -214,6 +210,8 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
@@ -224,72 +222,57 @@ class _NotificationScreenState extends ConsumerState<NotificationScreen> {
               _onBackPressed();
             }
           },
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: const SystemUiOverlayStyle(
-              statusBarColor: Colors.transparent,
-              statusBarIconBrightness: Brightness.light,
-              statusBarBrightness: Brightness.dark,
-              systemNavigationBarColor: AppColors.background,
-              systemNavigationBarIconBrightness: Brightness.light,
-            ),
-            child: Scaffold(
-              backgroundColor: AppColors.background,
-              body: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppDimensions.screenPadding,
+          child: AppScaffold(
+            body: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppDimensions.screenPadding,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    onPressed: _isBusy ? null : _onBackPressed,
+                    icon: const Icon(Icons.arrow_back),
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerLeft,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      IconButton(
-                        onPressed: _isBusy ? null : _onBackPressed,
-                        icon: const Icon(
-                          Icons.arrow_back,
-                          color: AppColors.white,
+
+                  Expanded(
+                    child: ScrollConfiguration(
+                      behavior: ScrollConfiguration.of(
+                        context,
+                      ).copyWith(scrollbars: false),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(
+                          top: AppDimensions.spacing24,
+                          bottom: AppDimensions.spacing24,
                         ),
-                        padding: EdgeInsets.zero,
-                        alignment: Alignment.centerLeft,
-                      ),
-
-                      Expanded(
-                        child: ScrollConfiguration(
-                          behavior: ScrollConfiguration.of(
-                            context,
-                          ).copyWith(scrollbars: false),
-                          child: SingleChildScrollView(
-                            padding: const EdgeInsets.only(
-                              top: AppDimensions.spacing24,
-                              bottom: AppDimensions.spacing24,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Get notified about what matters',
+                              style: textTheme.headlineMedium,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Text(
-                                  'Get notified about what matters',
-                                  style: AppTextStyles.headlineMedium,
-                                ),
 
-                                const SizedBox(height: AppDimensions.spacing24),
+                            const SizedBox(height: AppDimensions.spacing24),
 
-                                const Text(
-                                  "We'll notify you when",
-                                  style: AppTextStyles.titleLarge,
-                                ),
-
-                                const SizedBox(height: AppDimensions.spacing12),
-
-                                _buildNotificationCard(),
-                              ],
+                            Text(
+                              "We'll notify you when",
+                              style: textTheme.titleLarge,
                             ),
-                          ),
+
+                            const SizedBox(height: AppDimensions.spacing12),
+
+                            _buildNotificationCard(),
+                          ],
                         ),
                       ),
-
-                      _buildFooter(),
-                    ],
+                    ),
                   ),
-                ),
+
+                  _buildFooter(),
+                ],
               ),
             ),
           ),
