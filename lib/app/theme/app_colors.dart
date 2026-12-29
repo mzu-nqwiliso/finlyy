@@ -9,8 +9,21 @@ abstract final class AppColors {
   static const Color white = Color(0xFFF7F7F7);
   static const Color text = Color(0xFFF7F7F7);
 
-  // Backgrounds
-  static const Color background = secondary;
+  // Light theme
+  static const Color lightBackground = Color(0xFFF7F6F2);
+  static const Color lightSurface = Color(0xFFFAF9F6);
+  static const Color lightTextPrimary = Color(0xFF1A1A1A);
+  static const Color lightTextSecondary = Color(0xFF666666);
+  static const Color lightBorder = Color(0xFFA8A59E);
+  static const Color lightSecondaryButton = Color(0xFFEAE8E3);
+  static const Color lightDisabledBackground = Color(0xFFE4E2DD);
+  static const Color lightDisabledText = Color(0xFF96948F);
+  static const Color lightLink = Color(0xFF7053D6);
+  static const Color lightError = Color(0xFFB3261E);
+
+  // Dark theme and existing screen compatibility
+  static const Color darkBackground = secondary;
+  static const Color background = darkBackground;
   static const Color surface = Color(0xFF242424);
 
   // Text

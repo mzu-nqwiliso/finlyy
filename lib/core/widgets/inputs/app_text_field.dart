@@ -1,4 +1,3 @@
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -155,32 +154,32 @@ class _AppTextFieldState extends State<AppTextField> {
     _focusNode.requestFocus();
   }
 
-  Color get _borderColor {
-    if (!widget.enabled) {
-      return AppColors.border.withValues(alpha: 0.6);
+  Color _borderColor(ColorScheme colors) {
+    if (_hasError) {
+      return colors.error;
     }
 
-    if (_hasError) {
-      return AppColors.error;
+    if (!widget.enabled) {
+      return colors.outline.withValues(alpha: 0.6);
     }
 
     if (_focusNode.hasFocus) {
-      return AppColors.textSecondary;
+      return colors.onSurfaceVariant;
     }
 
-    return AppColors.border;
+    return colors.outline;
   }
 
-  Color get _labelColor {
-    if (!widget.enabled) {
-      return AppColors.textMuted;
-    }
-
+  Color _labelColor(ThemeData theme) {
     if (_hasError) {
-      return AppColors.error;
+      return theme.colorScheme.error;
     }
 
-    return _shouldFloatLabel ? AppColors.textSecondary : AppColors.textMuted;
+    if (!widget.enabled) {
+      return theme.disabledColor;
+    }
+
+    return theme.colorScheme.onSurfaceVariant;
   }
 
   @override
@@ -194,17 +193,20 @@ class _AppTextFieldState extends State<AppTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textColor = widget.enabled ? colors.onSurface : theme.disabledColor;
+    final labelColor = _labelColor(theme);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AnimatedContainer(
-          duration: _labelAnimationDuration,
-          curve: Curves.easeOut,
+        Container(
           height: AppDimensions.inputHeight,
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(widget.borderRadius),
-            border: Border.all(color: _borderColor, width: 1),
+            border: Border.all(color: _borderColor(colors), width: 1),
           ),
           child: Stack(
             fit: StackFit.expand,
@@ -229,21 +231,21 @@ class _AppTextFieldState extends State<AppTextField> {
                   maxLines: 1,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: AppTextStyles.bodyLarge.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                  cursorColor: AppColors.primary,
+                  style: AppTextStyles.bodyLarge.copyWith(color: textColor),
+                  cursorColor: colors.primary,
                   decoration: InputDecoration(
                     hintText: _hintText,
-                    prefixText: _shouldFloatLabel ? widget.prefixText : null,
+                    prefixText: !_hasLabel || _shouldFloatLabel
+                        ? widget.prefixText
+                        : null,
                     suffixIcon: _showClearButton
                         ? IconButton(
                             onPressed: _clearText,
                             tooltip: 'Clear',
                             padding: EdgeInsets.zero,
-                            icon: const DecoratedBox(
+                            icon: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: AppColors.textSecondary,
+                                color: colors.onSurfaceVariant,
                                 shape: BoxShape.circle,
                               ),
                               child: SizedBox.square(
@@ -251,7 +253,7 @@ class _AppTextFieldState extends State<AppTextField> {
                                 child: Icon(
                                   Icons.close,
                                   size: 11,
-                                  color: Colors.black,
+                                  color: colors.surface,
                                 ),
                               ),
                             ),
@@ -265,11 +267,12 @@ class _AppTextFieldState extends State<AppTextField> {
                       _hasLabel ? AppDimensions.spacing4 : 0,
                     ),
                     hintStyle: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.textMuted,
+                      color: colors.onSurfaceVariant,
                     ),
                     prefixStyle: AppTextStyles.bodyLarge.copyWith(
-                      color: AppColors.textPrimary,
+                      color: textColor,
                     ),
+                    filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -284,7 +287,7 @@ class _AppTextFieldState extends State<AppTextField> {
                   curve: Curves.easeOut,
                   top: _shouldFloatLabel ? 4 : 16,
                   left: AppDimensions.spacing16,
-                  right: AppDimensions.spacing16,
+                  right: _showClearButton ? 48 : AppDimensions.spacing16,
                   child: IgnorePointer(
                     child: AnimatedDefaultTextStyle(
                       duration: _labelAnimationDuration,
@@ -293,9 +296,10 @@ class _AppTextFieldState extends State<AppTextField> {
                           (_shouldFloatLabel
                                   ? AppTextStyles.bodySmall
                                   : AppTextStyles.bodyMedium)
-                              .copyWith(color: _labelColor, height: 1.2),
+                              .copyWith(height: 1.2),
                       child: Text(
                         widget.label,
+                        style: TextStyle(color: labelColor),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -312,7 +316,7 @@ class _AppTextFieldState extends State<AppTextField> {
           Text(
             _message!,
             style: AppTextStyles.bodySmall.copyWith(
-              color: _hasError ? AppColors.error : AppColors.textSecondary,
+              color: _hasError ? colors.error : colors.onSurfaceVariant,
             ),
           ),
         ],

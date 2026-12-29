@@ -1,6 +1,7 @@
 import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
+import 'package:finly/app/theme/app_theme.dart';
 import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/core/widgets/dialogs/app_confirmation_dialog.dart';
@@ -230,24 +231,27 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
 
                                 IgnorePointer(
                                   ignoring: _isBusy,
-                                  child: AppTextField(
-                                    controller: _usernameController,
-                                    focusNode: _usernameFocusNode,
-                                    label: 'Username',
-                                    placeholder: 'username',
-                                    prefixText: '@',
-                                    errorText: _controller.hasError
-                                        ? _controller.message
-                                        : null,
-                                    supportingText:
-                                        !_controller.hasError &&
-                                            _controller.status !=
-                                                UsernameStatus.checking
-                                        ? _controller.message
-                                        : null,
-                                    autocorrect: false,
-                                    enableSuggestions: false,
-                                    onChanged: _controller.onUsernameChanged,
+                                  child: Theme(
+                                    data: AppTheme.dark,
+                                    child: AppTextField(
+                                      controller: _usernameController,
+                                      focusNode: _usernameFocusNode,
+                                      label: 'Username',
+                                      placeholder: 'username',
+                                      prefixText: '@',
+                                      errorText: _controller.hasError
+                                          ? _controller.message
+                                          : null,
+                                      supportingText:
+                                          !_controller.hasError &&
+                                              _controller.status !=
+                                                  UsernameStatus.checking
+                                          ? _controller.message
+                                          : null,
+                                      autocorrect: false,
+                                      enableSuggestions: false,
+                                      onChanged: _controller.onUsernameChanged,
+                                    ),
                                   ),
                                 ),
 

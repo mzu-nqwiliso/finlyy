@@ -1,3 +1,4 @@
+import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:finly/core/constants/app_assets.dart';
@@ -19,63 +20,59 @@ class SplashScreen extends ConsumerWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
+        statusBarIconBrightness: Brightness.dark,
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: AppColors.lightBackground,
+        systemNavigationBarIconBrightness: Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFF111313),
-        body: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.appBackground),
-              fit: BoxFit.cover,
+        backgroundColor: AppColors.lightBackground,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.screenPadding,
             ),
-          ),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppDimensions.screenPadding,
-              ),
-              child: AnimatedBuilder(
-                animation: sessionController,
-                builder: (context, _) {
-                  final state = sessionController.state;
+            child: AnimatedBuilder(
+              animation: sessionController,
+              builder: (context, _) {
+                final state = sessionController.state;
 
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset(
-                        AppAssets.finlyyLogo,
-                        width: 124,
-                        height: 54,
-                        fit: BoxFit.contain,
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      AppAssets.finlyyLogo,
+                      width: 100,
+                      fit: BoxFit.contain,
+                      semanticsLabel: 'FINLYY',
+                    ),
+
+                    if (state == AuthSessionState.error) ...[
+                      const SizedBox(height: AppDimensions.spacing24),
+
+                      Text(
+                        sessionController.errorMessage ??
+                            'Something went wrong. Please try again.',
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.lightTextPrimary,
+                        ),
                       ),
 
-                      if (state == AuthSessionState.error) ...[
-                        const SizedBox(height: AppDimensions.spacing24),
+                      const SizedBox(height: AppDimensions.spacing16),
 
-                        Text(
-                          sessionController.errorMessage ??
-                              'Something went wrong. Please try again.',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.bodyMedium,
-                        ),
-
-                        const SizedBox(height: AppDimensions.spacing16),
-
-                        AppButton(
-                          label: 'Try again',
-                          fullWidth: false,
-                          size: AppButtonSize.sm,
-                          onPressed: sessionController.retry,
-                        ),
-                      ],
+                      AppButton(
+                        label: 'Try again',
+                        fullWidth: false,
+                        size: AppButtonSize.sm,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.white,
+                        onPressed: sessionController.retry,
+                      ),
                     ],
-                  );
-                },
-              ),
+                  ],
+                );
+              },
             ),
           ),
         ),

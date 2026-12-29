@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:finly/app/router/app_router.dart';
+import 'package:finly/app/theme/app_theme.dart';
 import 'package:finly/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,6 +34,9 @@ class _FinalyAppState extends ConsumerState<FinalyApp> {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       title: 'FINLYY',
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: ThemeMode.light,
       routerConfig: router,
     );
   }

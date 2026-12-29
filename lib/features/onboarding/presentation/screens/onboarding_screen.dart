@@ -1,7 +1,5 @@
 import 'package:finly/app/router/route_names.dart';
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
-import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/features/authentication/domain/results/auth_result.dart';
@@ -113,12 +111,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       alignment: Alignment.centerRight,
       child: AppButton(
         label: 'Sign in',
+        variant: AppButtonVariant.text,
         size: AppButtonSize.sm,
         height: 44,
         fullWidth: false,
-        backgroundColor: Colors.transparent,
-        foregroundColor: AppColors.text,
-        borderRadius: AppDimensions.radius4,
         enabled: !_isBusy,
         onPressed: () => context.pushNamed(RouteNames.authScreen),
       ),
@@ -126,43 +122,57 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   Widget _buildIntroduction() {
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SvgPicture.asset(
           AppAssets.onboardingImage1,
-          width: 150,
-          height: 120,
+          width: 220,
+          height: 110,
           fit: BoxFit.contain,
           excludeFromSemantics: true,
         ),
 
-        const SizedBox(height: AppDimensions.spacing24),
+        const SizedBox(height: AppDimensions.spacing16),
 
-        Text(
-          'Take control of your money',
-          style: AppTextStyles.displayMedium.copyWith(height: 1.25),
+        Text.rich(
+          const TextSpan(
+            children: [
+              TextSpan(
+                text: 'Take care',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              TextSpan(text: ' of your finances today!'),
+            ],
+          ),
+          style: textTheme.displayMedium?.copyWith(
+            fontWeight: FontWeight.normal,
+            height: 1.25,
+          ),
         ),
 
         const SizedBox(height: AppDimensions.spacing12),
 
         Text(
-          'Understand your spending, build better money habits '
-          'and manage your finances with confidence.',
-          style: AppTextStyles.bodyMedium.copyWith(height: 1.5),
+          'Understand your spending, build better money habits, '
+          'and take control of your finances.',
+          style: textTheme.bodyMedium?.copyWith(height: 1.5),
         ),
       ],
     );
   }
 
   Widget _buildAuthenticationActions() {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
     return Column(
       children: [
         AppButton(
           label: 'Continue with Google',
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.white,
-          borderRadius: AppDimensions.radius4,
+          variant: AppButtonVariant.outlined,
           leading: SvgPicture.asset(
             AppAssets.googleLogo,
             width: 22,
@@ -178,18 +188,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
         AppButton(
           label: 'Continue with Apple',
-          backgroundColor: AppColors.surface,
-          foregroundColor: AppColors.white,
-          borderRadius: AppDimensions.radius4,
+          variant: AppButtonVariant.outlined,
           leading: SvgPicture.asset(
             AppAssets.appleIcon,
             width: 22,
             height: 22,
             excludeFromSemantics: true,
-            colorFilter: const ColorFilter.mode(
-              AppColors.white,
-              BlendMode.srcIn,
-            ),
+            colorFilter: ColorFilter.mode(colors.onSurface, BlendMode.srcIn),
           ),
           enabled: false,
           onPressed: null,
@@ -199,16 +204,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
         Row(
           children: [
-            const Expanded(child: Divider(color: AppColors.border, height: 1)),
+            Expanded(child: Divider(color: colors.outline, height: 1)),
 
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppDimensions.spacing12,
               ),
-              child: Text('or', style: AppTextStyles.bodySmall),
+              child: Text('OR', style: theme.textTheme.bodySmall),
             ),
 
-            const Expanded(child: Divider(color: AppColors.border, height: 1)),
+            Expanded(child: Divider(color: colors.outline, height: 1)),
           ],
         ),
 
@@ -216,9 +221,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
         AppButton(
           label: 'Sign up with email',
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          borderRadius: AppDimensions.radius4,
+          variant: AppButtonVariant.primary,
+          backgroundGradient: LinearGradient(
+            colors: [const Color(0xFF6946DF), colors.primary],
+          ),
           enabled: !_isBusy,
           onPressed: () => context.pushNamed(RouteNames.emailAddressScreen),
         ),
@@ -228,20 +234,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final iconBrightness = isDark ? Brightness.light : Brightness.dark;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        statusBarBrightness: Brightness.dark,
-        systemNavigationBarColor: AppColors.background,
-        systemNavigationBarIconBrightness: Brightness.light,
+        statusBarIconBrightness: iconBrightness,
+        statusBarBrightness: theme.brightness,
+        systemNavigationBarColor: theme.scaffoldBackgroundColor,
+        systemNavigationBarIconBrightness: iconBrightness,
       ),
       child: Scaffold(
-        backgroundColor: AppColors.background,
+        backgroundColor: theme.scaffoldBackgroundColor,
         body: DecoratedBox(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             image: DecorationImage(
-              image: AssetImage(AppAssets.onboardingBg),
+              image: AssetImage(isDark ? AppAssets.darkBg : AppAssets.lightBg),
               fit: BoxFit.cover,
             ),
           ),
@@ -266,7 +276,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                                 AppDimensions.screenPadding,
                                 AppDimensions.spacing16,
                                 AppDimensions.screenPadding,
-                                AppDimensions.spacing32,
+                                AppDimensions.spacing48,
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,

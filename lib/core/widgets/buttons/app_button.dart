@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
 
 enum AppButtonSize { sm, md, lg }
+
+enum AppButtonVariant { primary, secondary, outlined, text }
 
 class AppButton extends StatelessWidget {
   const AppButton({
@@ -11,7 +12,9 @@ class AppButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.size = AppButtonSize.md,
+    this.variant = AppButtonVariant.primary,
     this.backgroundColor,
+    this.backgroundGradient,
     this.foregroundColor,
     this.borderColor,
     this.borderWidth = 1,
@@ -33,8 +36,10 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   final AppButtonSize size;
+  final AppButtonVariant variant;
 
   final Color? backgroundColor;
+  final Gradient? backgroundGradient;
   final Color? foregroundColor;
   final Color? borderColor;
   final double borderWidth;
@@ -98,8 +103,50 @@ class AppButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonColor = backgroundColor ?? AppColors.primary;
-    final textColor = foregroundColor ?? AppColors.white;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    final defaultBackground = switch (variant) {
+      AppButtonVariant.primary => colors.primary,
+      AppButtonVariant.secondary => colors.secondaryContainer,
+      AppButtonVariant.outlined || AppButtonVariant.text => Colors.transparent,
+    };
+    final buttonColor = backgroundColor ?? defaultBackground;
+
+    final defaultForeground = switch (variant) {
+      AppButtonVariant.primary => colors.onPrimary,
+      AppButtonVariant.secondary => colors.onSecondaryContainer,
+      AppButtonVariant.outlined => colors.onSurface,
+      AppButtonVariant.text => colors.secondary,
+    };
+    final textColor = foregroundColor ?? defaultForeground;
+
+    final resolvedBorderColor =
+        borderColor ??
+        (variant == AppButtonVariant.outlined ? colors.outline : null);
+
+    final isEnabled = enabled && onPressed != null && !isLoading;
+    final gradient = isEnabled || isLoading ? backgroundGradient : null;
+    final isFilled =
+        variant == AppButtonVariant.primary ||
+        variant == AppButtonVariant.secondary;
+
+    // Existing screens with explicit colours retain their previous styling.
+    final defaultDisabledBackground = isFilled
+        ? colors.surfaceContainerHighest
+        : Colors.transparent;
+    final disabledBackground = isLoading || backgroundColor != null
+        ? buttonColor
+        : defaultDisabledBackground;
+
+    final hasCustomColors = foregroundColor != null || backgroundColor != null;
+    final defaultDisabledForeground = hasCustomColors
+        ? textColor.withValues(alpha: 0.7)
+        : theme.disabledColor;
+    final disabledForeground = isLoading
+        ? textColor
+        : defaultDisabledForeground;
+
     final labelStyle = textStyle ?? _defaultTextStyle;
     final resolvedIconSize = iconSize ?? _defaultIconSize;
     final resolvedIconSpacing = iconSpacing ?? _defaultIconSpacing;
@@ -108,12 +155,18 @@ class AppButton extends StatelessWidget {
       width: width ?? (fullWidth ? double.infinity : null),
       height: height ?? _defaultHeight,
       child: ElevatedButton(
-        onPressed: enabled && !isLoading ? onPressed : null,
+        onPressed: isEnabled ? onPressed : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: buttonColor,
+          backgroundBuilder: gradient == null
+              ? null
+              : (context, states, child) => Ink(
+                  decoration: BoxDecoration(gradient: gradient),
+                  child: child,
+                ),
           foregroundColor: textColor,
-          disabledBackgroundColor: buttonColor,
-          disabledForegroundColor: textColor.withValues(alpha: 0.7),
+          disabledBackgroundColor: disabledBackground,
+          disabledForegroundColor: disabledForeground,
           shadowColor: Colors.transparent,
           surfaceTintColor: Colors.transparent,
           elevation: 0,
@@ -123,8 +176,8 @@ class AppButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),
           ),
-          side: borderColor != null
-              ? BorderSide(color: borderColor!, width: borderWidth)
+          side: resolvedBorderColor != null
+              ? BorderSide(color: resolvedBorderColor, width: borderWidth)
               : BorderSide.none,
         ),
         child: isLoading

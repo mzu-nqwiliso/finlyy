@@ -1,4 +1,3 @@
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -132,32 +131,32 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
     });
   }
 
-  Color get _borderColor {
-    if (!widget.enabled) {
-      return AppColors.border.withValues(alpha: 0.6);
+  Color _borderColor(ColorScheme colors) {
+    if (_hasError) {
+      return colors.error;
     }
 
-    if (_hasError) {
-      return AppColors.error;
+    if (!widget.enabled) {
+      return colors.outline.withValues(alpha: 0.6);
     }
 
     if (_focusNode.hasFocus) {
-      return AppColors.textSecondary;
+      return colors.onSurfaceVariant;
     }
 
-    return AppColors.border;
+    return colors.outline;
   }
 
-  Color get _labelColor {
-    if (!widget.enabled) {
-      return AppColors.textMuted;
-    }
-
+  Color _labelColor(ThemeData theme) {
     if (_hasError) {
-      return AppColors.error;
+      return theme.colorScheme.error;
     }
 
-    return _shouldFloatLabel ? AppColors.textSecondary : AppColors.textMuted;
+    if (!widget.enabled) {
+      return theme.disabledColor;
+    }
+
+    return theme.colorScheme.onSurfaceVariant;
   }
 
   @override
@@ -171,17 +170,20 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final textColor = widget.enabled ? colors.onSurface : theme.disabledColor;
+    final labelColor = _labelColor(theme);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AnimatedContainer(
-          duration: _labelAnimationDuration,
-          curve: Curves.easeOut,
+        Container(
           height: AppDimensions.inputHeight,
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: colors.surface,
             borderRadius: BorderRadius.circular(widget.borderRadius),
-            border: Border.all(color: _borderColor, width: 1),
+            border: Border.all(color: _borderColor(colors), width: 1),
           ),
           child: Stack(
             fit: StackFit.expand,
@@ -203,10 +205,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
                   maxLines: 1,
                   onChanged: widget.onChanged,
                   onSubmitted: widget.onSubmitted,
-                  style: AppTextStyles.bodyLarge.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                  cursorColor: AppColors.primary,
+                  style: AppTextStyles.bodyLarge.copyWith(color: textColor),
+                  cursorColor: colors.primary,
                   decoration: InputDecoration(
                     hintText: _hintText,
                     suffixIcon: TextButton(
@@ -214,8 +214,8 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
                           ? _togglePasswordVisibility
                           : null,
                       style: TextButton.styleFrom(
-                        foregroundColor: AppColors.textPrimary,
-                        disabledForegroundColor: AppColors.textMuted,
+                        foregroundColor: colors.onSurface,
+                        disabledForegroundColor: theme.disabledColor,
                         minimumSize: const Size(64, AppDimensions.inputHeight),
                         padding: const EdgeInsets.symmetric(
                           horizontal: AppDimensions.spacing12,
@@ -225,9 +225,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
                       child: Text(
                         _isPasswordVisible ? 'Hide' : 'Show',
                         style: AppTextStyles.labelSmall.copyWith(
-                          color: widget.enabled
-                              ? AppColors.textPrimary
-                              : AppColors.textMuted,
+                          color: textColor,
                         ),
                       ),
                     ),
@@ -243,8 +241,9 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
                       _hasLabel ? AppDimensions.spacing4 : 0,
                     ),
                     hintStyle: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.textMuted,
+                      color: colors.onSurfaceVariant,
                     ),
+                    filled: false,
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,
@@ -268,9 +267,10 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
                           (_shouldFloatLabel
                                   ? AppTextStyles.bodySmall
                                   : AppTextStyles.bodyMedium)
-                              .copyWith(color: _labelColor, height: 1.2),
+                              .copyWith(height: 1.2),
                       child: Text(
                         widget.label,
+                        style: TextStyle(color: labelColor),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -287,7 +287,7 @@ class _AppPasswordFieldState extends State<AppPasswordField> {
           Text(
             _message!,
             style: AppTextStyles.bodySmall.copyWith(
-              color: _hasError ? AppColors.error : AppColors.textSecondary,
+              color: _hasError ? colors.error : colors.onSurfaceVariant,
             ),
           ),
         ],

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
+import 'package:finly/app/theme/app_theme.dart';
 import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/utils/email_utils.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
@@ -133,18 +134,21 @@ class _EmailAddressScreenState extends State<EmailAddressScreen> {
       excluding: _isProcessing,
       child: IgnorePointer(
         ignoring: _isProcessing,
-        child: AppTextField(
-          controller: _emailController,
-          focusNode: _emailFocusNode,
-          label: 'Email address',
-          keyboardType: TextInputType.emailAddress,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.email],
-          errorText: _hasError ? _validationMessage : null,
-          supportingText: _hasError ? null : _validationMessage,
-          autocorrect: false,
-          enableSuggestions: false,
-          onChanged: _onEmailChanged,
+        child: Theme(
+          data: AppTheme.dark,
+          child: AppTextField(
+            controller: _emailController,
+            focusNode: _emailFocusNode,
+            label: 'Email address',
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.email],
+            errorText: _hasError ? _validationMessage : null,
+            supportingText: _hasError ? null : _validationMessage,
+            autocorrect: false,
+            enableSuggestions: false,
+            onChanged: _onEmailChanged,
+          ),
         ),
       ),
     );

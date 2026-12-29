@@ -1,4 +1,3 @@
-import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -11,8 +10,8 @@ class AppTextButton extends StatelessWidget {
     this.enabled = true,
     this.fullWidth = false,
     this.height = 40,
-    this.foregroundColor = AppColors.primary,
-    this.disabledForegroundColor = AppColors.textMuted,
+    this.foregroundColor,
+    this.disabledForegroundColor,
     this.padding = const EdgeInsets.symmetric(
       horizontal: AppDimensions.spacing8,
     ),
@@ -25,14 +24,17 @@ class AppTextButton extends StatelessWidget {
   final bool fullWidth;
   final double height;
 
-  final Color foregroundColor;
-  final Color disabledForegroundColor;
+  final Color? foregroundColor;
+  final Color? disabledForegroundColor;
   final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
     final isEnabled = enabled && onPressed != null;
-    final resolvedColor = isEnabled ? foregroundColor : disabledForegroundColor;
+    final theme = Theme.of(context);
+    final activeColor = foregroundColor ?? theme.colorScheme.secondary;
+    final inactiveColor = disabledForegroundColor ?? theme.disabledColor;
+    final resolvedColor = isEnabled ? activeColor : inactiveColor;
 
     return SizedBox(
       width: fullWidth ? double.infinity : null,
@@ -40,8 +42,8 @@ class AppTextButton extends StatelessWidget {
       child: TextButton(
         onPressed: isEnabled ? onPressed : null,
         style: TextButton.styleFrom(
-          foregroundColor: foregroundColor,
-          disabledForegroundColor: disabledForegroundColor,
+          foregroundColor: activeColor,
+          disabledForegroundColor: inactiveColor,
           minimumSize: Size.zero,
           padding: padding,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,

@@ -2,16 +2,20 @@ import 'package:finly/app/router/route_names.dart';
 import 'package:finly/app/theme/app_colors.dart';
 import 'package:finly/app/theme/app_dimensions.dart';
 import 'package:finly/app/theme/app_text_styles.dart';
+import 'package:finly/app/theme/app_theme.dart';
 import 'package:finly/core/constants/app_assets.dart';
 import 'package:finly/core/utils/email_utils.dart';
 import 'package:finly/core/widgets/buttons/app_button.dart';
 import 'package:finly/core/widgets/buttons/app_text_button.dart';
 import 'package:finly/core/widgets/inputs/app_password_field.dart';
 import 'package:finly/core/widgets/inputs/app_text_field.dart';
+import 'package:finly/features/authentication/domain/results/auth_result.dart';
+import 'package:finly/features/authentication/presentation/controllers/auth_screen_controller.dart';
 import 'package:finly/features/authentication/presentation/providers/auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 class AuthScreen extends ConsumerStatefulWidget {
@@ -31,13 +35,59 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   final FocusNode _emailFocusNode = FocusNode();
   final FocusNode _passwordFocusNode = FocusNode();
 
+  late final AuthScreenController _socialAuthController;
+
   String? _emailError;
   String? _passwordError;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _socialAuthController = AuthScreenController(
+      repository: ref.read(authRepositoryProvider),
+    );
+    _socialAuthController.addListener(_handleSocialAuthResult);
+  }
+
+  void _handleSocialAuthResult() {
+    if (!mounted) return;
+
+    final result = _socialAuthController.consumeResult();
+
+    switch (result) {
+      case AuthSuccess():
+        break;
+
+      case AuthFailure(:final type):
+        final message = switch (type) {
+          AuthFailureType.network =>
+            'Check your internet connection and try again.',
+          AuthFailureType.configuration =>
+            'Google sign in is currently unavailable.',
+          AuthFailureType.invalidCredentials =>
+            'Unable to verify your Google account.',
+          AuthFailureType.sessionUnavailable =>
+            'Unable to establish a secure session.',
+          AuthFailureType.providerUnavailable =>
+            'Google sign in failed. Please try again.',
+          AuthFailureType.unknown => 'Something went wrong. Please try again.',
+        };
+
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+
+      case AuthCancelled():
+      case null:
+        break;
+    }
+  }
 
   void _onBackPressed() {
     final controller = ref.read(passwordSignInControllerProvider);
 
-    if (controller.isLoading) return;
+    if (controller.isLoading || _socialAuthController.isLoading) return;
 
     FocusScope.of(context).unfocus();
 
@@ -115,7 +165,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Future<void> _onSignInPressed() async {
     final controller = ref.read(passwordSignInControllerProvider);
 
-    if (controller.isLoading || !_validateForm()) {
+    if (controller.isLoading ||
+        _socialAuthController.isLoading ||
+        !_validateForm()) {
       return;
     }
 
@@ -147,7 +199,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   void _onForgotPasswordPressed() {
     final controller = ref.read(passwordSignInControllerProvider);
 
-    if (controller.isLoading) return;
+    if (controller.isLoading || _socialAuthController.isLoading) return;
 
     FocusScope.of(context).unfocus();
 
@@ -164,44 +216,51 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   }
 
   Widget _buildForm() {
-    return AutofillGroup(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppTextField(
-            controller: _emailController,
-            focusNode: _emailFocusNode,
-            label: 'Email',
-            placeholder: 'Enter your email address',
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.next,
-            autofillHints: const [AutofillHints.username, AutofillHints.email],
-            errorText: _emailError,
-            showClearButton: true,
-            autocorrect: false,
-            enableSuggestions: false,
-            onChanged: _onEmailChanged,
-            onSubmitted: (_) {
-              _passwordFocusNode.requestFocus();
-            },
-          ),
+    // Keep the existing dark form until the sign-in screen is migrated.
+    return Theme(
+      data: AppTheme.dark,
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AppTextField(
+              controller: _emailController,
+              focusNode: _emailFocusNode,
+              label: 'Email',
+              placeholder: 'Enter your email address',
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [
+                AutofillHints.username,
+                AutofillHints.email,
+              ],
+              errorText: _emailError,
+              showClearButton: true,
+              autocorrect: false,
+              enableSuggestions: false,
+              onChanged: _onEmailChanged,
+              onSubmitted: (_) {
+                _passwordFocusNode.requestFocus();
+              },
+            ),
 
-          const SizedBox(height: AppDimensions.spacing12),
+            const SizedBox(height: AppDimensions.spacing12),
 
-          AppPasswordField(
-            controller: _passwordController,
-            focusNode: _passwordFocusNode,
-            label: 'Password',
-            placeholder: 'Enter your password',
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.password],
-            errorText: _passwordError,
-            onChanged: _onPasswordChanged,
-            onSubmitted: (_) {
-              _onSignInPressed();
-            },
-          ),
-        ],
+            AppPasswordField(
+              controller: _passwordController,
+              focusNode: _passwordFocusNode,
+              label: 'Password',
+              placeholder: 'Enter your password',
+              textInputAction: TextInputAction.done,
+              autofillHints: const [AutofillHints.password],
+              errorText: _passwordError,
+              onChanged: _onPasswordChanged,
+              onSubmitted: (_) {
+                _onSignInPressed();
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -219,13 +278,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Widget _buildFooter({required bool isLoading}) {
+  Widget _buildFooter({required bool isPasswordLoading, required bool isBusy}) {
     return Column(
       children: [
         AppButton(
           label: 'Sign in',
-          enabled: !isLoading,
-          isLoading: isLoading,
+          enabled: !isBusy,
+          isLoading: isPasswordLoading,
           backgroundColor: AppColors.primary,
           foregroundColor: AppColors.white,
           borderRadius: AppDimensions.radius4,
@@ -236,7 +295,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
         AppTextButton(
           label: 'Forgot password?',
-          enabled: !isLoading,
+          foregroundColor: AppColors.primary,
+          disabledForegroundColor: AppColors.textMuted,
+          enabled: !isBusy,
           fullWidth: true,
           onPressed: _onForgotPasswordPressed,
         ),
@@ -256,12 +317,52 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             const Expanded(child: Divider(color: AppColors.border, height: 1)),
           ],
         ),
+
+        const SizedBox(height: AppDimensions.spacing16),
+
+        AppButton(
+          label: 'Continue with Google',
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.white,
+          leading: SvgPicture.asset(
+            AppAssets.googleLogo,
+            width: 22,
+            height: 22,
+            excludeFromSemantics: true,
+          ),
+          enabled: !isBusy,
+          isLoading: _socialAuthController.activeMethod == AuthMethod.google,
+          onPressed: () => _socialAuthController.run(AuthMethod.google),
+        ),
+
+        const SizedBox(height: AppDimensions.spacing12),
+
+        AppButton(
+          label: 'Continue with Apple',
+          backgroundColor: AppColors.surface,
+          foregroundColor: AppColors.white,
+          leading: SvgPicture.asset(
+            AppAssets.appleIcon,
+            width: 22,
+            height: 22,
+            excludeFromSemantics: true,
+            colorFilter: const ColorFilter.mode(
+              AppColors.white,
+              BlendMode.srcIn,
+            ),
+          ),
+          enabled: false,
+          onPressed: null,
+        ),
       ],
     );
   }
 
   @override
   void dispose() {
+    _socialAuthController.removeListener(_handleSocialAuthResult);
+    _socialAuthController.dispose();
+
     _emailController.dispose();
     _passwordController.dispose();
 
@@ -276,9 +377,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final controller = ref.watch(passwordSignInControllerProvider);
 
     return AnimatedBuilder(
-      animation: controller,
+      animation: Listenable.merge([controller, _socialAuthController]),
       builder: (context, _) {
         final authenticationError = controller.errorMessage;
+        final isBusy = controller.isLoading || _socialAuthController.isLoading;
 
         return PopScope(
           canPop: false,
@@ -314,9 +416,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         IconButton(
-                          onPressed: controller.isLoading
-                              ? null
-                              : _onBackPressed,
+                          onPressed: isBusy ? null : _onBackPressed,
                           icon: const Icon(
                             Icons.arrow_back,
                             color: AppColors.white,
@@ -361,7 +461,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                   ),
 
                                   IgnorePointer(
-                                    ignoring: controller.isLoading,
+                                    ignoring: isBusy,
                                     child: _buildForm(),
                                   ),
 
@@ -374,7 +474,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                     height: AppDimensions.spacing24,
                                   ),
 
-                                  _buildFooter(isLoading: controller.isLoading),
+                                  _buildFooter(
+                                    isPasswordLoading: controller.isLoading,
+                                    isBusy: isBusy,
+                                  ),
                                 ],
                               ),
                             ),
